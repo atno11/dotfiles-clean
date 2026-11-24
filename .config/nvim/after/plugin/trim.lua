@@ -15,6 +15,17 @@ vim.pack.add({
   'https://github.com/cappyzawa/trim.nvim',
 })
 
+-- Keep Trim/TrimToggle and manual writes intact. Its BufWritePre callback
+-- calls this function, so the buffer-local autosave guard skips only cleanup.
+local trimmer = require('trim.trimmer')
+local trim = trimmer.trim
+trimmer.trim = function(...)
+  if vim.b.hybrid_autosave_writing then
+    return
+  end
+  return trim(...)
+end
+
 require('trim').setup({
   trim_on_write = true,
 

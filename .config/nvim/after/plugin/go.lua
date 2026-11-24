@@ -55,6 +55,9 @@ vim.api.nvim_create_autocmd('BufWritePre', {
   group = format_group,
   pattern = '*.go',
   callback = function(args)
+    if vim.b[args.buf].hybrid_autosave_writing then
+      return
+    end
     if vim.bo[args.buf].filetype ~= 'go' then
       return
     end
