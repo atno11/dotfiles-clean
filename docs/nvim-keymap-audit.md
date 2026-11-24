@@ -121,3 +121,49 @@ The interactive PTY fixture used `/tmp/mc-fix-sample.txt` containing `word word 
 | MC-08 | PASS | Only the focused multicursor setup and audit documents changed. Autosave, formatting, save policy, live config, `nvim.log`, and unrelated files were preserved. |
 
 This PTY test injected keys; it proves effective Neovim behavior in the test environment, not physical keyboard delivery. The earlier user-confirmed physical shortcuts remain valid. KM-01, KM-02, KM-03, and KM-07 retain their Phase 2 PENDING status, including the physical F24 check.
+
+## Save and formatting lifecycle audit
+
+Baseline: PR #23 merged into `main` at `7179562`. Preflight found only the preserved untracked `nvim.log`; this audit uses `audit/nvim-save-format-lifecycle`. The effective `~/.config/nvim` is separate from tracked `.config/nvim` and retains its existing modified/untracked files. Neovim is 0.12.6. Both runtimes registered the same save-related autocmd counts in a startup capture: five `BufWritePre`, fourteen `BufWritePost`, two `InsertLeave`, two each `TextChanged`/`TextChangedI`, one `TextChangedP`, two `BufLeave`, zero `FocusLost`, and two `VimLeavePre`. Both reported 32 `vim.pack` plugin entries. The tracked-only `after/plugin/go-toolchain.lua` can install Go/Mason/Treesitter dependencies on startup; the live config lacks it. No config file was copied over the other.
+
+### Fixed AS checklist
+
+| ID | Result | Evidence and limit |
+|---|---|---|
+| AS-01 | PASS | Active init files do not load autosave; the live-only `config/autosave.lua` contains an inert 2-second `TextChanged*`/`:silent update` timer. Runtime captures found no idle, InsertLeave, BufLeave, FocusLost, or VimLeavePre source-file write hook. Explicit writes can invoke normal, gzip, archive, or remote-file write handlers. |
+| AS-02 | PASS | Conform, TypeScript/JavaScript and Go `BufWritePre` formatters, trim.nvim `BufWritePre`, manual Conform/Trim commands, and key-triggered/LSP buffer edits are classified below. |
+| AS-03 | PASS | Earlier mode-verified PTY tests waited 6.5 seconds each in Insert and Append without disk/timestamp, cursor, or text changes. No save trigger changed since those tests; the wait was not repeated. |
+| AS-04 | PASS | New PTY InsertLeave test fired `TextChangedI`, `InsertLeave`, then `BufLeave`: the JSON buffer remained modified (`seed changed`), disk remained `seed`, and nanosecond mtime was unchanged. No formatter ran. The InsertLeave lint callback is limited to HTML/Markdown; LuaSnip also listens. |
+| AS-05 | PASS | Prior Normal Ctrl+S and `:w` tests passed. New PTY tests: Insert Ctrl+S saved `seed insert` while remaining in mode `i`; Visual Ctrl+S saved `visual change` while remaining in mode `v`; `:w` saved `colon write`. Each cleared `modified`. |
+| AS-06 | PASS | Filetype policy and observed explicit-save results appear below. C# formatting is configured but unavailable because CSharpier requires a missing .NET framework; Markdown trim exclusion was isolated from its missing linter for testing. |
+| AS-07 | PASS | Explicit-save matrix recorded buffer/disk contents, modified flag, events, cursor, and timestamps. Tested formatter cases kept cursor coordinates `[1,4]`; trimming whitespace under the cursor shortened a text line and clamped column 7 → 4. No cursor movement occurred on InsertLeave. |
+| AS-08 | PASS | No tracked or live configuration was edited. `nvim.log` and unrelated worktrees were preserved; only this audit document changed. During the first C# fixture, configured Treesitter automatically installed its missing C# parser in user plugin data; this side effect is disclosed below. |
+
+### Active event flow
+
+1. **Typing and idle:** `TextChanged`/`TextChangedI` run IndentBlankline and matchparen display callbacks; `TextChangedP` runs matchparen cleanup. No active callback writes a source file. The live-only autosave module is present but not required by `init.lua`. `nvim-autopairs`, completion, snippet expansion, visual-multi, navigation keys, and LSP edits can change buffer text in response to editing or explicit actions; they are not idle file writers.
+2. **InsertLeave:** `nvim-lint` attempts HTML/Markdown linting and LuaSnip updates snippet state. Neither is configured to save or format the buffer. A mode-verified temporary JSON buffer stayed modified and unwritten after leaving Insert.
+3. **Explicit save (`<C-s>` or `:w`):** `BufWritePre` registrations appeared in this order: create missing parent directories (id 13), Conform format-on-save (id 42), Go synchronous Conform formatter for `*.go` (id 78), trim.nvim (id 89), and TypeScript/JavaScript synchronous Conform formatter (id 90). The last two language callbacks check buffer filetype. The buffer is then written. `BufWritePost` runs Gitsigns, LuaSnip watcher, and nvim-lint callbacks. For compressed extensions, Neovim's gzip runtime can rewrite the encoded file after an explicit write. `BufWriteCmd`/`FileWriteCmd` also contain standard network, tar, zip, and ShaDa handlers for their special targets; they do not run on ordinary local source files.
+4. **Navigation and exit:** active `autowrite=false`, `autowriteall=false`, `hidden=true`, and `confirm=true`. A `:hide edit` from a modified temporary buffer fired `BufLeave` without writing it. Forced exit fired `VimLeavePre` without writing it. Ordinary `:qa` after an explicit save left file mtime unchanged. Normal exit with an unsaved buffer may prompt because `confirm=true`; it is not an automatic save policy. Persistent undo (`undofile=true`) can write separate undo state, not the source file.
+
+### Filetype behavior on explicit `:w`
+
+Tests used only `/tmp/as-save-matrix/*` and recorded `BufWritePre → BufWritePost` for each successful save. A test-only `eventignore=FileType` avoided parser installs while testing the already registered save hooks; formatter eligibility still used the stated buffer filetype. The first run encountered a missing Markdown linter and was stopped. No filetype formatting policy was changed.
+
+| Filetype | Configured save behavior | Observed temporary-file result |
+|---|---|---|
+| Lua | No Conform format-on-save; trim.nvim active | `local x={a=1,b=2}   ` saved as `local x={a=1,b=2}`; no Stylua autoformat. |
+| JSON, JSONC | Conform Prettier, then trim.nvim | Compact JSON became `{ "a": 1, "b": 2 }`; buffer equaled disk and was unmodified. |
+| TypeScript, JavaScript (also TSX/JSX by policy) | Synchronous `BufWritePre` Conform/Prettier, then trim.nvim | `const x:number=1` became `const x: number = 1;`; JS object gained spaces and semicolon. TSX/JSX were not executed separately. |
+| Go | Synchronous `BufWritePre` Conform/goimports, then trim.nvim | Import and function were reformatted across five lines; buffer equaled disk. |
+| C# | Conform format-on-save with CSharpier, then trim.nvim | Trailing spaces were trimmed, but code stayed unformatted. Conform logged that CSharpier cannot start because `Microsoft.AspNetCore.App` 10.0.0 is missing. No dependency was installed for this formatter. |
+| Markdown | trim.nvim blocklist; nvim-lint on FileType/BufEnter/BufWritePost/InsertLeave | With only the missing `markdownlint` callback disabled inside the test process, `hello  ` and `world   ` retained their trailing spaces on save. Full unmodified runtime save was blocked by missing `markdownlint`. |
+| Plain text | trim.nvim active | `hello  ` and `world   ` saved as `hello` and `world`. |
+
+Manual `<leader>f`, Alt+Shift+F, direct `conform.format`, and `:Trim` can modify buffers without writing them. Explicit code actions and renames can apply LSP workspace edits to buffers. None of these is an idle or InsertLeave save trigger. A prior temporary JSON test verified manual Conform formatting left the buffer modified until an explicit write.
+
+**Cursor movement diagnosis:** trim.nvim shortens a line when it removes trailing whitespace. When the cursor is inside deleted whitespace, Neovim clamps it to the remaining end of line; the observed column changed from 7 to 4 on `hello   ` → `hello`. Prettier changed JSON text around a cursor without changing its tested `[1,12]` coordinates, which can still change the character under the cursor. These are consequences of explicit-save buffer edits, not idle movement.
+
+**Policy comparison and minimal recommendation:** keep the current explicit-save format/trim chain and leave InsertLeave as a lint/snippet event. Making InsertLeave save would invoke the full `BufWritePre` chain during editing, including Prettier/goimports/trim, possible cursor clamping, and any formatter failure. Before any future autosave policy is proposed, decide separately which filetypes and modes may write, whether formatting should run, and how failures should be surfaced. First address the missing CSharpier .NET runtime and `markdownlint` availability if those filetypes require their configured tools. No autosave or formatting policy was implemented in this audit.
+
+The first C# fixture caused the configured Treesitter setup to install a missing C# parser automatically in user plugin data. This was an unintended test side effect; no configuration or repository file was changed by that install. Later save-matrix runs suppressed FileType autocmds in the test process to avoid further automatic installations. The final Git state is recorded with the audit commit.
