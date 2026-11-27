@@ -1,15 +1,14 @@
--- Save on InsertLeave, or 30 seconds after the last Normal-mode text edit.
+-- Save 30 seconds after the last Normal-mode text edit.
 -- A buffer-local flag lets format/trim hooks distinguish this from :write.
 local uv = vim.uv
 local delay_ms = 30000
 local timers = {}
 local writing = {}
-local deferred = {}
+local insert_exit_ticks = {}
 
 local function cancel(buf)
   local timer = timers[buf]
   timers[buf] = nil
-  deferred[buf] = nil
   if timer then
     timer:stop()
     timer:close()
@@ -38,7 +37,6 @@ local function save(buf)
   end
   local mode = vim.api.nvim_get_mode().mode
   if mode:match '^[iRc]' or vim.fn.pumvisible() == 1 then
-    deferred[buf] = true
     return
   end
   writing[buf] = true
@@ -72,17 +70,11 @@ local function debounce(buf)
   end))
 end
 
-local function flush_deferred()
-  for _, buf in ipairs(vim.tbl_keys(deferred)) do
-    save(buf)
-  end
-end
-
 local group = vim.api.nvim_create_augroup('hybrid-autosave', { clear = true })
 vim.api.nvim_create_autocmd('TextChanged', {
   group = group,
   callback = function(args)
-    if not writing[args.buf] then
+    if not writing[args.buf] and vim.api.nvim_buf_get_changedtick(args.buf) ~= insert_exit_ticks[args.buf] then
       debounce(args.buf)
     end
   end,
@@ -90,15 +82,10 @@ vim.api.nvim_create_autocmd('TextChanged', {
 vim.api.nvim_create_autocmd('InsertLeave', {
   group = group,
   callback = function(args)
-    save(args.buf)
-    -- A Normal edit in another buffer may have become due during this Insert.
-    flush_deferred()
-  end,
-})
-vim.api.nvim_create_autocmd('CmdlineLeave', {
-  group = group,
-  callback = function()
-    vim.schedule(flush_deferred)
+    -- Neovim may emit TextChanged for this same edit after leaving Insert.
+    -- A pending Normal timer must not later write the Insert changes either.
+    cancel(args.buf)
+    insert_exit_ticks[args.buf] = vim.api.nvim_buf_get_changedtick(args.buf)
   end,
 })
 vim.api.nvim_create_autocmd('BufWritePost', {
@@ -111,6 +98,7 @@ vim.api.nvim_create_autocmd({ 'BufUnload', 'BufWipeout' }, {
   group = group,
   callback = function(args)
     cancel(args.buf)
+    insert_exit_ticks[args.buf] = nil
   end,
 })
 vim.api.nvim_create_autocmd('VimLeavePre', {
