@@ -233,7 +233,8 @@ fi
 # ─── PATH ────────────────────────────────────────────────────────
 
 export PATH="$HOME/.local/bin:$PATH"
-
+export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.local/share/npm/bin:$PATH"
 
 # ─── Syntax Highlighting ─────────────────────────────────────────
 # Deve ser carregado depois dos demais plugins.
