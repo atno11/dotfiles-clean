@@ -10,6 +10,7 @@ require 'plugins.ui' -- Includes the Catppuccin setup at its original position.
 require 'plugins.telescope'
 require 'plugins.lsp'
 require 'plugins.formatting'
+require 'plugins.lint'
 require 'plugins.completion'
 require 'plugins.treesitter'
 
