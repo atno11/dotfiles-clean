@@ -6,6 +6,9 @@ do
   require('conform').setup {
     notify_on_error = false,
     format_on_save = function(bufnr)
+      if vim.b[bufnr].hybrid_autosave_writing then
+        return nil
+      end
       -- You can specify filetypes to autoformat on save here:
       local enabled_filetypes = {
         cs = true,
