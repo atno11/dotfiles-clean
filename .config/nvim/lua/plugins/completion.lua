@@ -112,7 +112,8 @@ do
     fuzzy = { implementation = 'lua' },
 
     -- Shows a signature help window while you type arguments for a function
-    signature = { enabled = true },
+    -- Call Info owns Signature Help and includes docs plus active-parameter highlighting.
+    signature = { enabled = false },
   }
 vim.pack.add { gh 'windwp/nvim-autopairs' }
 

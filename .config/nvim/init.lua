@@ -15,6 +15,7 @@ require 'plugins.treesitter'
 
 -- This specialized module calls vim.pack.add and configures Neo-tree.
 require 'kickstart.plugins.neo-tree'
+require 'config.call-info'.setup()
 
 -- The files in plugin/ and after/plugin/ are sourced by Neovim's runtime.
 -- Optional examples in lua/kickstart/plugins/ and lua/custom/plugins/ stay inactive.
