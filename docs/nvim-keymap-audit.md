@@ -127,3 +127,29 @@ This PTY test injected keys; it proves effective Neovim behavior in the test env
 The current tracked integration configuration adds a 30-second debounce for Normal-mode text edits. Insert-mode edits remain unsaved after leaving Insert; `InsertLeave` only cancels a pending timer and records the buffer changedtick so a late `TextChanged` for that same edit cannot schedule a write. A later Normal-mode edit starts a new timer. Autosave skips automatic formatting and trimming, while explicit `:w`, `:update`, and the save keymap retain the existing Conform, Go/TypeScript formatter, and trim hooks. See [nvim-hybrid-autosave.md](nvim-hybrid-autosave.md) for implementation details and validation limits.
 
 This section records the integration branch's current configuration. Earlier lifecycle observations in this audit describe the pre-autosave baseline and should be read as historical evidence, not as the active save policy.
+
+## Historical save and format results
+
+This record summarizes the save/format audit introduced by commit `d466827` on `audit/nvim-save-format-lifecycle`, against the pre-autosave baseline at `7179562` (PR #23). These results describe that audit's Neovim 0.12.6 environment and configuration. They are historical evidence, not a report of the current configuration or a repeat of its validation. The current autosave policy is documented in [nvim-hybrid-autosave.md](nvim-hybrid-autosave.md).
+
+### Explicit-save behavior by filetype in that baseline
+
+The tests used temporary files under `/tmp/as-save-matrix/` and exercised explicit `:w` saves. They do not establish behavior for the current autosave path.
+
+| Filetype | Save hooks in the audited baseline | Observed temporary-file result |
+|---|---|---|
+| Lua | No Conform format-on-save; trim.nvim active | `local x={a=1,b=2}   ` saved as `local x={a=1,b=2}`; Stylua did not run automatically. |
+| JSON, JSONC | Conform/Prettier, then trim.nvim | Compact JSON became `{ "a": 1, "b": 2 }`; buffer and disk matched after save. |
+| TypeScript, JavaScript | Synchronous Conform/Prettier, then trim.nvim; TSX/JSX were configured by policy but not tested separately | `const x:number=1` became `const x: number = 1;`; a JavaScript object also gained spacing and a semicolon. |
+| Go | Synchronous Conform/goimports, then trim.nvim | Imports and function formatting expanded across five lines; buffer and disk matched. |
+| C# | Conform/CSharpier, then trim.nvim | Trailing spaces were removed, but code remained unformatted because CSharpier could not start without `Microsoft.AspNetCore.App` 10.0.0. |
+| Markdown | trim.nvim blocklisted; nvim-lint ran on file and save events | With the unavailable `markdownlint` callback disabled only in the test process, trailing spaces remained. A full unmodified save test was blocked by that missing tool. |
+| Plain text | trim.nvim active | `hello  ` and `world   ` saved as `hello` and `world`. |
+
+### Cursor effects and InsertLeave rationale
+
+In the audited baseline, trim.nvim shortened a line when removing trailing whitespace. If the cursor was inside the removed whitespace, Neovim clamped it to the new end of line; the fixture moved from column 7 to column 4 when `hello   ` became `hello`. Prettier also changed text around a JSON cursor without changing the tested cursor coordinates, so the character under the cursor could still change. These observations came from explicit-save formatting and trimming.
+
+The audit recommended keeping `InsertLeave` as a lint/snippet event instead of making it a save trigger. Saving there would run the full `BufWritePre` chain while the user is editing: Prettier or goimports could rewrite text, trim could move the cursor when removing whitespace, and formatter failures could interrupt the expected flow. The recommendation was to decide separately which modes and filetypes may save, whether autosaves should format, and how failures should be surfaced. This rationale records the historical decision; the current autosave behavior is documented in [nvim-hybrid-autosave.md](nvim-hybrid-autosave.md).
+
+Tool limitations in that audit were environment-specific: the CSharpier runtime dependency and `markdownlint` were unavailable, so the corresponding results have the limits described in the table. The first C# fixture also caused Treesitter to install a missing C# parser in user plugin data; the audit reported this as an unintended test side effect. None of these observations establishes current tool availability.
