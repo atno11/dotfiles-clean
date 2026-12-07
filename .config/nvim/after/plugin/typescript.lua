@@ -92,6 +92,9 @@ local format_group = vim.api.nvim_create_augroup(
 vim.api.nvim_create_autocmd('BufWritePre', {
   group = format_group,
   callback = function(args)
+    if vim.b[args.buf].hybrid_autosave_writing then
+      return
+    end
     if not supported_filetypes[vim.bo[args.buf].filetype] then
       return
     end

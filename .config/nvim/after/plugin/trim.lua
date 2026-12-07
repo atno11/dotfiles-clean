@@ -15,6 +15,16 @@ vim.pack.add({
   'https://github.com/cappyzawa/trim.nvim',
 })
 
+-- Preserve normal and explicit writes; autosave skips only automatic trimming.
+local trimmer = require('trim.trimmer')
+local trim = trimmer.trim
+trimmer.trim = function(...)
+  if vim.b.hybrid_autosave_writing then
+    return
+  end
+  return trim(...)
+end
+
 require('trim').setup({
   trim_on_write = true,
 

@@ -121,3 +121,9 @@ The interactive PTY fixture used `/tmp/mc-fix-sample.txt` containing `word word 
 | MC-08 | PASS | Only the focused multicursor setup and audit documents changed. Autosave, formatting, save policy, live config, `nvim.log`, and unrelated files were preserved. |
 
 This PTY test injected keys; it proves effective Neovim behavior in the test environment, not physical keyboard delivery. The earlier user-confirmed physical shortcuts remain valid. KM-01, KM-02, KM-03, and KM-07 retain their Phase 2 PENDING status, including the physical F24 check.
+
+## Current save policy on the integration branch
+
+The current tracked integration configuration adds a 30-second debounce for Normal-mode text edits. Insert-mode edits remain unsaved after leaving Insert; `InsertLeave` only cancels a pending timer and records the buffer changedtick so a late `TextChanged` for that same edit cannot schedule a write. A later Normal-mode edit starts a new timer. Autosave skips automatic formatting and trimming, while explicit `:w`, `:update`, and the save keymap retain the existing Conform, Go/TypeScript formatter, and trim hooks. See [nvim-hybrid-autosave.md](nvim-hybrid-autosave.md) for implementation details and validation limits.
+
+This section records the integration branch's current configuration. Earlier lifecycle observations in this audit describe the pre-autosave baseline and should be read as historical evidence, not as the active save policy.
