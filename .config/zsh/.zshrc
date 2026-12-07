@@ -232,7 +232,11 @@ fi
 
 # ─── PATH ────────────────────────────────────────────────────────
 
-export PATH="$HOME/.local/bin:$PATH"
+# Add local and npm-global binaries once, preserving the order of other PATH entries.
+path=("${path[@]:#$HOME/.local/bin}")
+path=("$HOME/.local/bin" "${path[@]}")
+path=("${path[@]:#$HOME/.local/share/npm/bin}")
+path=("$HOME/.local/share/npm/bin" "${path[@]}")
 
 
 # ─── Syntax Highlighting ─────────────────────────────────────────
