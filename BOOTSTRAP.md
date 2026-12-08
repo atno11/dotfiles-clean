@@ -14,9 +14,11 @@ Debug split packages such as `*-debug` are intentionally excluded.
 
 - pyenv Python 3.13.2
 - pip packages: psutil, gputil, pyamdgpuinfo, setuptools
-- pipx Pawlette from https://github.com/meowrch/pawlette
+- Pawlette is provisioned by `install.sh` through pipx; it is not a separate manual installation step.
 - sddm-astronaut-theme from https://github.com/Keyitdev/sddm-astronaut-theme
 - SDDM snippets under `system/etc/sddm.conf.d/`
+
+The Neovim configuration uses HTMLHint for HTML and Markdownlint for Markdown. Their npm package versions are declared in `packages/npm-global.txt` and provisioned by `install.sh`.
 
 The wallpaper data under `~/.local/share/wallpapers` is runtime/user data and is not currently versioned in this repository.
 

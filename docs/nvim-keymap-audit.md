@@ -1,6 +1,8 @@
 # Neovim keymap and idle-save audit
 
-The effective runtime is `/home/atno/.config/nvim`, a separate directory from this repository's `.config/nvim`. The live config has an untracked `lua/config/autosave.lua`, but its `init.lua` no longer loads it. The repository never loaded an autosave module. Neither active init contains an idle write timer. The live configuration also has an extra Insert `<C-CR>`, different blink completion options, and an Insert `<C-BS>` definition that the later plugin script overrides. Those differences were preserved.
+## Original audit baseline (historical)
+
+The findings in this opening section describe the environment at the time of the original keymap audit; they are not a statement of the current tracked configuration. At that time, the effective runtime was `/home/atno/.config/nvim`, separate from this repository's `.config/nvim`. The live config had an untracked `lua/config/autosave.lua`, but its `init.lua` no longer loaded it. The repository's `init.lua` did not load an autosave module, and neither active init contained an idle write timer. The live configuration also had an extra Insert `<C-CR>`, different blink completion options, and an Insert `<C-BS>` definition that the later plugin script overrode. Those differences were preserved. The current autosave policy is documented in [nvim-hybrid-autosave.md](nvim-hybrid-autosave.md).
 
 The [effective mapping inventory](nvim-keymap-inventory.md) records 400 initial global and filetype entries plus 218 entries from active Neo-tree, LSP, Gitsigns, and visual-multi states. It uses `nvim_get_keymap`, `nvim_buf_get_keymap`, and `:verbose map` in the live configuration. These are state snapshots; the same mapping can appear in multiple contexts. The physical keyboard results below supplement them. `Lua` in the source column is Neovim's runtime provenance when a more precise source was unavailable.
 
@@ -52,9 +54,9 @@ The visual-multi PTY test used a temporary `foo foo foo` buffer. `<C-N>` created
 
 The PTY test recorded active mode, modified flag, disk contents, nanosecond mtime, cursor, and buffer text before/after idle and after InsertLeave. Its temporary files and scripts are under `/tmp`. Sandbox-only plugin permission errors disappeared when startup ran with normal user-data access. No permissions were changed.
 
-Idle autosave is disabled and validated: the live `init.lua` does not load its autosave timer, the tracked configuration has no autosave loader, and the mode-verified Insert and Append idle tests in NV-04 through NV-06 showed no automatic write, formatting, or cursor displacement. Explicit saves and manual formatting remain validated in NV-05 and NV-07.
+At the time of the original audit, idle autosave was disabled and validated: the live `init.lua` did not load its autosave timer, the tracked configuration had no autosave loader, and the mode-verified Insert and Append idle tests in NV-04 through NV-06 showed no automatic write, formatting, or cursor displacement. Explicit saves and manual formatting remained validated in NV-05 and NV-07. These results describe that historical baseline; see [nvim-hybrid-autosave.md](nvim-hybrid-autosave.md) for the current policy.
 
-Opening a Markdown sample reported `markdownlint` missing: active `plugin/html-lint.lua` requests it, but no `markdownlint` executable was found. This is a linter availability issue, not a keymap or autosave collision. The prior Neo-tree invalid-window message occurred when a headless test exited while its asynchronous renderer was opening; the PTY test kept the window open until map capture and closed cleanly. Neither observation led to a configuration edit.
+The original audit environment lacked the `markdownlint` executable even though its active `plugin/html-lint.lua` requested it. This was a tool availability limitation in that environment, not a keymap or autosave collision, and does not describe current provisioning. The prior Neo-tree invalid-window message occurred when a headless test exited while its asynchronous renderer was opening; the PTY test kept the window open until map capture and closed cleanly. Neither observation led to a configuration edit.
 
 ## Phase 2: focused keymap validation
 
