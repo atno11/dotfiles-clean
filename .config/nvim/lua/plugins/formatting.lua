@@ -16,6 +16,10 @@ do
         go = true,
         json = true,
         jsonc = true,
+        javascript = true,
+        javascriptreact = true,
+        typescript = true,
+        typescriptreact = true,
         -- lua = true,
         -- python = true,
       }
@@ -36,6 +40,10 @@ do
       lua = { 'stylua' },
       json = { 'prettier' },
       jsonc = { 'prettier' },
+      javascript = { 'prettier' },
+      javascriptreact = { 'prettier' },
+      typescript = { 'prettier' },
+      typescriptreact = { 'prettier' },
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       -- python = { "isort", "black" },

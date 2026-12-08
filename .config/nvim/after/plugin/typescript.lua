@@ -1,6 +1,6 @@
 -- ============================================================
 -- TYPESCRIPT AND JAVASCRIPT DEVELOPMENT
--- Neovim 0.11+ / Mason / Conform
+-- Neovim 0.11+ / Mason
 -- ============================================================
 
 -- ============================================================
@@ -59,51 +59,3 @@ registry.refresh(function()
     end)
   end
 end)
-
--- ============================================================
--- 3. FORMATTING - CONFORM + PRETTIER
--- ============================================================
-
-local conform = require('conform')
-
--- Extend the existing formatter configuration.
--- Preserve Go, C#, Lua, JSON and other languages.
-conform.formatters_by_ft.javascript = { 'prettier' }
-conform.formatters_by_ft.javascriptreact = { 'prettier' }
-conform.formatters_by_ft.typescript = { 'prettier' }
-conform.formatters_by_ft.typescriptreact = { 'prettier' }
-
--- ============================================================
--- 4. FORMAT ON SAVE
--- ============================================================
-
-local supported_filetypes = {
-  javascript = true,
-  javascriptreact = true,
-  typescript = true,
-  typescriptreact = true,
-}
-
-local format_group = vim.api.nvim_create_augroup(
-  'kickstart-typescript-format',
-  { clear = true }
-)
-
-vim.api.nvim_create_autocmd('BufWritePre', {
-  group = format_group,
-  callback = function(args)
-    if vim.b[args.buf].hybrid_autosave_writing then
-      return
-    end
-    if not supported_filetypes[vim.bo[args.buf].filetype] then
-      return
-    end
-
-    conform.format({
-      bufnr = args.buf,
-      async = false,
-      timeout_ms = 3000,
-      lsp_format = 'fallback',
-    })
-  end,
-})
