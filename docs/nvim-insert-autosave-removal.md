@@ -1,6 +1,6 @@
 # InsertLeave autosave removal
 
-The requirements changed after the hybrid autosave in `6b7dad4`: leaving Insert or Append must keep edits unsaved. The original [HY report](nvim-hybrid-autosave.md) remains historical evidence for that earlier behavior.
+The requirements changed after the hybrid autosave in `6b7dad4`: leaving Insert or Append must keep edits unsaved. The original [HY report](nvim-hybrid-autosave-history.md) remains historical evidence for that earlier behavior.
 
 The tracked `lua/config/autosave.lua` now records the buffer change tick on `InsertLeave` without writing. It also cancels a pending timer for that buffer, so a prior Normal edit cannot write newer Insert changes after Escape. If Neovim emits `TextChanged` for that same edit after Escape, the callback ignores it. A later Normal-mode edit has a new change tick and starts the existing 30,000 ms debounce. A timer that expires during Insert closes without writing; the removed deferred flush cannot save on a subsequent command-line event. Explicit writes and their formatting guards are unchanged.
 
