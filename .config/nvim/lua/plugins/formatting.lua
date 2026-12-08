@@ -9,14 +9,17 @@ do
       if vim.b[bufnr].hybrid_autosave_writing then
         return nil
       end
+
       -- You can specify filetypes to autoformat on save here:
       local enabled_filetypes = {
         cs = true,
+        go = true,
         json = true,
         jsonc = true,
         -- lua = true,
         -- python = true,
       }
+
       if enabled_filetypes[vim.bo[bufnr].filetype] then
         return { timeout_ms = 3000 }
       else
@@ -29,6 +32,7 @@ do
     -- You can also specify external formatters in here.
     formatters_by_ft = {
       cs = { 'csharpier' },
+      go = { 'gofmt' },
       lua = { 'stylua' },
       json = { 'prettier' },
       jsonc = { 'prettier' },
