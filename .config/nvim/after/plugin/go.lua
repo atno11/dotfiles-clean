@@ -37,42 +37,7 @@ vim.lsp.config('gopls', {
 vim.lsp.enable('gopls')
 
 -- ============================================================
--- 2. FORMATTING - CONFORM
--- ============================================================
-
-local conform = require('conform')
-
--- Extend the existing formatter table.
--- Preserve C#, Lua, JSON and all other languages.
-conform.formatters_by_ft.go = { 'goimports' }
-
-local format_group = vim.api.nvim_create_augroup(
-  'kickstart-go-format',
-  { clear = true }
-)
-
-vim.api.nvim_create_autocmd('BufWritePre', {
-  group = format_group,
-  pattern = '*.go',
-  callback = function(args)
-    if vim.b[args.buf].hybrid_autosave_writing then
-      return
-    end
-    if vim.bo[args.buf].filetype ~= 'go' then
-      return
-    end
-
-    conform.format({
-      bufnr = args.buf,
-      async = false,
-      timeout_ms = 3000,
-      lsp_format = 'fallback',
-    })
-  end,
-})
-
--- ============================================================
--- 3. DEBUGGING - NVIM-DAP + DELVE
+-- 2. DEBUGGING - NVIM-DAP + DELVE
 -- ============================================================
 
 vim.pack.add({
@@ -89,7 +54,7 @@ require('dap-go').setup({
 })
 
 -- ============================================================
--- 4. GO-SPECIFIC DEBUG KEYMAPS
+-- 3. GO-SPECIFIC DEBUG KEYMAPS
 -- ============================================================
 
 local debug_group = vim.api.nvim_create_augroup(
