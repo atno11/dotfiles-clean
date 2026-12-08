@@ -1,0 +1,3 @@
+# Global npm CLI tools used by the dotfiles configuration.
+htmlhint@1.9.2
+markdownlint-cli@0.50.1

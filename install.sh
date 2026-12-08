@@ -51,6 +51,47 @@ install_pacman_packages() {
     sudo pacman -Syu --needed --noconfirm "${packages[@]}"
 }
 
+install_npm_global_tools() {
+    local prefix="$HOME/.local/share/npm"
+    local manifest="$REPO_DIR/packages/npm-global.txt"
+    local package executable
+    local -a packages=()
+
+    mapfile -t packages < <(read_package_file "$manifest")
+    (("${#packages[@]}" > 0)) || return 0
+
+    command -v npm >/dev/null 2>&1 || {
+        printf 'Required command not found: npm\n' >&2
+        return 1
+    }
+
+    for package in "${packages[@]}"; do
+        case "${package%@*}" in
+            htmlhint)
+                executable='htmlhint'
+                ;;
+            markdownlint-cli)
+                executable='markdownlint'
+                ;;
+            *)
+                printf 'No executable mapping configured for npm package: %s\n' "$package" >&2
+                return 1
+                ;;
+        esac
+
+        if ! npm list --global --prefix "$prefix" --depth=0 "$package" >/dev/null 2>&1 ||
+            [[ ! -x "$prefix/bin/$executable" ]]; then
+            npm install --global --prefix "$HOME/.local/share/npm" "$package"
+        fi
+
+        if [[ ! -x "$prefix/bin/$executable" ]] ||
+            ! "$prefix/bin/$executable" --version >/dev/null; then
+            printf 'npm tool validation failed: %s (%s)\n' "$package" "$prefix/bin/$executable" >&2
+            return 1
+        fi
+    done
+}
+
 install_hardware_packages() {
     local -a packages=(mesa)
     local vendors=""
@@ -263,6 +304,7 @@ validate_installation() {
 
     local failed=0
     local command_name
+    local npm_executable
 
     for command_name in "${required_commands[@]}"; do
         if ! command -v "$command_name" >/dev/null 2>&1; then
@@ -275,6 +317,13 @@ validate_installation() {
         printf 'MISSING: Python %s under pyenv\n' "$PYTHON_VERSION"
         failed=1
     }
+
+    for npm_executable in htmlhint markdownlint; do
+        if [[ ! -x "$HOME/.local/share/npm/bin/$npm_executable" ]]; then
+            printf 'MISSING: npm executable %s\n' "$HOME/.local/share/npm/bin/$npm_executable"
+            failed=1
+        fi
+    done
 
     [[ -f /etc/systemd/system/deskflow-sddm.service ]] || {
         printf 'MISSING: SDDM Deskflow service\n'
@@ -307,6 +356,7 @@ main() {
 
     require_file "$REPO_DIR/packages/pacman.txt"
     require_file "$REPO_DIR/packages/aur.txt"
+    require_file "$REPO_DIR/packages/npm-global.txt"
     require_file "$REPO_DIR/system/etc/sddm.conf.d/10-theme.conf"
     require_file "$REPO_DIR/system/etc/sddm.conf.d/20-virtualkbd.conf"
     require_file "$REPO_DIR/.xprofile"
@@ -320,6 +370,7 @@ main() {
     stage '2/11 - native packages'
     install_pacman_packages
     install_build_dependencies
+    install_npm_global_tools
 
     stage '3/11 - hardware packages'
     install_hardware_packages
