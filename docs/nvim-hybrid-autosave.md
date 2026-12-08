@@ -11,3 +11,5 @@ Eligibility excludes invalid/unloaded/unlisted buffers, special buffer types, un
 ## Validation record
 
 The source branch's final-change report records PTY checks against Neovim 0.12.6 for Normal debounce/reset, Insert preservation, explicit saves, formatting/trim separation, multiple buffers, read-only/unnamed buffers, and failure handling. Those results describe the source branch's tested configuration. This integration was checked with Lua parsing, diff whitespace checks, and a headless smoke harness for the timer/autocmd behavior. The full user configuration was not started; functional behavior should be rechecked with the installed Conform/Go/TypeScript/trim plugins, especially when a timer expires during Insert.
+
+The [Relatório histórico de validação](nvim-insert-autosave-removal.md) documents the requirement change that removed autosaving on Insert/Append exit. It records tests run against the tracked configuration on the historical `feature/nvim-hybrid-autosave` branch; those results describe that environment and are not a new validation of the current `main`. The original report preserves the full IA-01–IA-12 matrix, results, and harness limitations.
