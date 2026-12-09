@@ -97,6 +97,7 @@ do
         typescriptreact = { 'lsp', 'snippets' },
         javascript = { 'lsp', 'snippets' },
         javascriptreact = { 'lsp', 'snippets' },
+        vue = { 'lsp', 'snippets' },
       },
     },
 

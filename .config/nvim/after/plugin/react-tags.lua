@@ -1,5 +1,5 @@
--- HTML/JSX/TSX: Emmet suggestions and automatic tag closing.
--- ts_ls, blink.cmp, Mason and Treesitter are configured in init.lua/typescript.lua.
+-- HTML/JSX/TSX/Vue: Emmet suggestions and automatic tag closing.
+-- ts_ls, blink.cmp, Mason and Treesitter are configured separately.
 
 vim.pack.add { 'https://github.com/windwp/nvim-ts-autotag' }
 require('nvim-ts-autotag').setup {
@@ -9,10 +9,15 @@ require('nvim-ts-autotag').setup {
   },
 }
 
--- Emmet expands abbreviations such as div.card into JSX/HTML markup.
+-- Emmet expands abbreviations such as div.card into HTML/React/Vue markup.
 -- Suggestions are handled by the existing blink.cmp LSP source.
 vim.lsp.config('emmet_language_server', {
-  filetypes = { 'html', 'javascriptreact', 'typescriptreact' },
+  filetypes = {
+    'html',
+    'javascriptreact',
+    'typescriptreact',
+    'vue',
+  },
 })
 vim.lsp.enable 'emmet_language_server'
 

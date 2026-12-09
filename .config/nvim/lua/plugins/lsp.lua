@@ -116,6 +116,10 @@ do
     -- rust_analyzer = {},
     html = {},
     cssls = {},
+    angularls = {
+      filetypes = { 'typescript', 'htmlangular' },
+    },
+    vue_ls = {},
     eslint = {
       filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
       settings = {
@@ -245,6 +249,34 @@ do
     gh 'WhoIsSethDaniel/mason-tool-installer.nvim',
   }
 
+  -- Vue Hybrid Mode: TypeScript integration through ts_ls.
+  -- The Vue TypeScript plugin is installed with vue-language-server.
+  local vue_typescript_plugin = vim.fn.stdpath('data')
+    .. '/mason/packages/vue-language-server/node_modules/@vue/typescript-plugin'
+
+  vim.lsp.config('ts_ls', {
+    filetypes = {
+      'javascript',
+      'javascriptreact',
+      'typescript',
+      'typescriptreact',
+      'vue',
+    },
+    init_options = {
+      hostInfo = 'neovim',
+      plugins = {
+        {
+          name = '@vue/typescript-plugin',
+          location = vue_typescript_plugin,
+          languages = {
+            'javascript',
+            'typescript',
+            'vue',
+          },
+        },
+      },
+    },
+  })
   -- Automatically install LSPs and related tools to stdpath for Neovim
   require('mason').setup {}
 
