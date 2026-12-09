@@ -197,6 +197,12 @@ do
     jsonls = {
       settings = {
         json = {
+          validate = {
+            enable = true,
+          },
+          schemaDownload = {
+            enable = true,
+          },
           schemas = {
             {
               fileMatch = { 'tsconfig*.json' },
