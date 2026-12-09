@@ -20,6 +20,9 @@ do
         javascriptreact = true,
         typescript = true,
         typescriptreact = true,
+        html = true,
+        css = true,
+        scss = true,
         -- lua = true,
         -- python = true,
       }
@@ -44,6 +47,9 @@ do
       javascriptreact = { 'prettier' },
       typescript = { 'prettier' },
       typescriptreact = { 'prettier' },
+      html = { 'prettier' },
+      css = { 'prettier' },
+      scss = { 'prettier' },
       -- rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       -- python = { "isort", "black" },

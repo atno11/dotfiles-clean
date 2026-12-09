@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "stylelint-config-standard-scss": "^18.0.0"
+  }
+}

@@ -114,6 +114,8 @@ do
     --
     -- But for many setups, the LSP (`rust_analyzer`) will work just fine
     -- rust_analyzer = {},
+    html = {},
+    cssls = {},
     eslint = {
       filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
       settings = {
@@ -264,6 +266,7 @@ do
     'csharpier',
     'stylua',
     'prettier',
+    'stylelint',
   })
 
   require('mason-tool-installer').setup { ensure_installed = ensure_installed }
