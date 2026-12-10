@@ -50,6 +50,27 @@ local function expand_closed_directory(state)
   end
 end
 
+-- Create a file and immediately focus it in the floating preview.
+local function add_file_with_preview(state)
+  require('neo-tree.sources.common.commands').add(state, function(destination)
+    local stat = vim.uv.fs_stat(destination)
+
+    if stat and stat.type == 'file' then
+      require('neo-tree.sources.filesystem').navigate(state, state.path, destination, nil, false)
+      vim.schedule(function()
+        local node = state.tree:get_node(destination)
+
+        if node then
+          state.config = vim.deepcopy(preview_config)
+          require('neo-tree.sources.common.preview').show(state)
+        end
+      end)
+    else
+      require('neo-tree.sources.filesystem').show_new_children(state, destination)
+    end
+  end)
+end
+
 require('neo-tree').setup {
   filesystem = {
     window = {
@@ -57,7 +78,7 @@ require('neo-tree').setup {
         ['\\'] = 'close_window',
 
         ['d'] = 'add_directory',
-        ['f'] = 'add',
+        ['f'] = add_file_with_preview,
         ['D'] = 'delete',
 
         -- Automatic preview with Vim navigation keys.
