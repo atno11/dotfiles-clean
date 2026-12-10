@@ -58,6 +58,7 @@ require('neo-tree').setup {
 
         ['d'] = 'add_directory',
         ['f'] = 'add',
+        ['D'] = 'delete',
 
         -- Automatic preview with Vim navigation keys.
         ['j'] = move_with_preview('j'),
