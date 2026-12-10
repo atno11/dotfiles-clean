@@ -16,7 +16,7 @@ vim.keymap.set('n', '\\', '<Cmd>Neotree reveal<CR>', {
 -- On narrow/short terminals, preview in the existing editing window instead.
 local function get_preview_config()
   return {
-    use_float = vim.o.columns >= 100 and vim.o.lines >= 28,
+    use_float = false,
     use_snacks_image = false,
     use_image_nvim = false,
   }
