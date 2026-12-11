@@ -67,4 +67,9 @@ do
 
   -- Ask before discarding unsaved changes
   vim.o.confirm = true
+
+  -- Code folding
+  vim.o.foldlevel = 99
+  vim.o.foldlevelstart = 99
+  vim.o.foldenable = true
 end
