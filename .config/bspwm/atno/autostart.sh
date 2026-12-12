@@ -67,9 +67,23 @@ if command -v picom >/dev/null 2>&1 && [[ -f "$PICOM_CONFIG" ]]; then
     esac
 fi
 
-# Polybar
-if [[ -x "$HOME/.config/polybar/launch.sh" ]]; then
-    "$HOME/.config/polybar/launch.sh" &
+# Eww bar
+EWW_CONFIG="$HOME/.config/eww"
+
+if command -v eww >/dev/null 2>&1; then
+    eww -c "$EWW_CONFIG" daemon
+
+    eww -c "$EWW_CONFIG" open-many \
+        bar-left-cluster \
+        bar-clock-cluster \
+        bar-sys-cluster \
+        bar-right-cluster &
+fi
+
+# XEmbed to StatusNotifierItem proxy
+if command -v xembedsniproxy >/dev/null 2>&1; then
+    pkill -x xembedsniproxy 2>/dev/null || true
+    xembedsniproxy &
 fi
 
 # Polkit authentication agent
