@@ -6,3 +6,12 @@
 
 # Deskflow identity, private keys, trust databases, and host-local settings
 .config/Deskflow/
+
+# Local package repositories and build artifacts
+/claude-desktop/
+/xembed-sni-proxy-standalone-git/
+
+# Local backups
+.backup-*/
+*.bak
+*.bak-*
