@@ -1,0 +1,106 @@
+window#spotify-quick-access {
+    background-color: #1e1e2e;
+    color: #cdd6f4;
+}
+
+.flyout {
+    background-color: #1e1e2e;
+}
+
+.art-frame {
+    background-color: #313244;
+    border-radius: 12px;
+    padding: 2px;
+}
+
+.track-title {
+    color: #cdd6f4;
+    font-size: 14pt;
+    font-weight: 700;
+}
+
+.track-artist {
+    color: #a6adc8;
+    font-size: 11pt;
+    font-weight: 600;
+}
+
+.track-album,
+.playback-status {
+    color: #a6adc8;
+    font-size: 9pt;
+}
+
+.playback-status {
+    color: #a6e3a1;
+}
+
+button {
+    color: #cdd6f4;
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    box-shadow: none;
+    padding: 6px;
+}
+
+button:hover {
+    color: #cba6f7;
+    background-color: #313244;
+    border-color: #45475a;
+}
+
+button:active,
+button.active {
+    color: #cba6f7;
+    background-color: #313244;
+}
+
+.transport-button {
+    min-width: 34px;
+    min-height: 34px;
+}
+
+.play-button {
+    color: #1e1e2e;
+    background-color: #cba6f7;
+    border-radius: 22px;
+    min-width: 42px;
+    min-height: 42px;
+}
+
+.play-button:hover {
+    color: #1e1e2e;
+    background-color: #b4befe;
+    border-color: #b4befe;
+}
+
+.volume-value {
+    color: #cdd6f4;
+    font-size: 9pt;
+    font-weight: 600;
+}
+
+.apply-volume-button {
+    color: #a6e3a1;
+    padding: 4px;
+}
+
+scale trough {
+    background-color: #45475a;
+    border-radius: 4px;
+    min-height: 5px;
+}
+
+scale highlight {
+    background-color: #cba6f7;
+    border-radius: 4px;
+}
+
+scale slider {
+    background-color: #b4befe;
+    border: 1px solid #b4befe;
+    border-radius: 8px;
+    min-width: 13px;
+    min-height: 13px;
+}
