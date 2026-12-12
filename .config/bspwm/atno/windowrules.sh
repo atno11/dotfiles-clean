@@ -69,6 +69,16 @@ bspc rule -a Yad \
     state=floating \
     center=true
 
+bspc rule -a SpotifyQuickAccess \
+    state=floating \
+    border=off \
+    center=false
+
+bspc rule -a '*:*:Spotify Quick Access' \
+    state=floating \
+    border=off \
+    center=false
+
 bspc rule -a org.gnome.FileRoller \
     state=floating \
     rectangle="$(rect 63 74)" \
