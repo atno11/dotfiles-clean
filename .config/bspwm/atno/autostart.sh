@@ -97,5 +97,5 @@ fi
 WALLPAPER_SCRIPT="${XDG_BIN_HOME:-$HOME/.local/bin}/set-wallpaper.sh"
 
 if [[ -f "$WALLPAPER_SCRIPT" ]]; then
-    sh "$WALLPAPER_SCRIPT" --current &
+    "$WALLPAPER_SCRIPT" --current &
 fi
