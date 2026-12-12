@@ -1,0 +1,428 @@
+* {
+  all: unset;
+  font-family: 'JetBrainsMono Nerd Font';
+  font-size: 11px;
+}
+
+window,
+window > box,
+.window-shell {
+  background-color: transparent;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.capsule {
+  min-height: 26px;
+  background: rgba(18, 20, 26, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 13px;
+  padding: 0 10px;
+  color: #f2f2f2;
+}
+
+.left-content {
+  min-height: 24px;
+}
+
+.tray {
+  padding: 0 2px;
+}
+
+.tray-separator {
+  color: rgba(255, 255, 255, 0.22);
+  margin: 0 8px;
+}
+
+.workspace-list button {
+  padding: 0;
+  margin: 0;
+}
+
+.workspace {
+  min-width: 22px;
+  min-height: 20px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  color: #e4e6ed;
+  background-color: transparent;
+  font-weight: 700;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.workspace label {
+  padding: 0 2px;
+}
+
+.workspace:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.workspace.occupied {
+  color: #ffffff;
+}
+
+.workspace.active {
+  color: #ffffff;
+}
+
+/* === MEDIA CAPSULE === */
+.media-capsule {
+  padding: 0 12px;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.media-capsule:hover {
+  background: rgba(26, 29, 38, 0.88);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.media-icon {
+  font-size: 15px;
+  margin-right: 4px;
+}
+
+.media-icon.spotify {
+  color: #1ed760;
+}
+.media-icon.youtube {
+  color: #ff4e45;
+}
+.media-icon.media {
+  color: #89b4fa;
+}
+
+.media-title {
+  color: #f4f6fb;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.media-artist {
+  color: rgba(228, 230, 237, 0.65);
+  font-size: 11px;
+}
+
+.media-progress trough,
+.media-progress highlight {
+  min-height: 2px;
+  border-radius: 2px;
+}
+
+.media-progress trough {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.media-progress highlight {
+  background-color: #e05a6d;
+}
+
+.media-progress.spotify highlight {
+  background-color: #1ed760;
+}
+.media-progress.youtube highlight {
+  background-color: #ff4e45;
+}
+
+/* === LIQUID GLASS POPUPS === */
+.liquid-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(30, 34, 44, 0.78) 0%,
+    rgba(16, 18, 24, 0.86) 100%
+  );
+  border-radius: 22px;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.34);
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  padding: 16px 18px;
+}
+
+.glass-art-badge {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 20px;
+}
+
+.glass-art-badge.spotify {
+  color: #1ed760;
+  background: rgba(30, 215, 96, 0.12);
+}
+.glass-art-badge.youtube {
+  color: #ff4e45;
+  background: rgba(255, 78, 69, 0.12);
+}
+.glass-art-badge.generic {
+  color: #89b4fa;
+  background: rgba(137, 180, 250, 0.12);
+}
+
+.glass-tag {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.glass-tag.spotify {
+  color: #1ed760;
+}
+.glass-tag.youtube {
+  color: #ff4e45;
+}
+.glass-tag.generic {
+  color: #89b4fa;
+}
+.glass-tag.audio {
+  color: #89b4fa;
+}
+
+.glass-title {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.glass-sub {
+  color: rgba(235, 238, 245, 0.65);
+  font-size: 11px;
+}
+
+.glass-slider trough {
+  min-height: 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.glass-slider highlight {
+  min-height: 4px;
+  border-radius: 3px;
+}
+
+.glass-slider.spotify highlight {
+  background: #1ed760;
+}
+.glass-slider.youtube highlight {
+  background: #ff4e45;
+}
+.glass-slider.generic highlight {
+  background: #89b4fa;
+}
+.glass-slider.audio highlight {
+  background: #89b4fa;
+}
+.glass-slider.mic highlight {
+  background: #f9e2af;
+}
+
+.glass-btn {
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  color: #eef1f7;
+  font-size: 15px;
+  transition: background-color 140ms ease;
+}
+
+.glass-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.glass-btn.muted {
+  color: rgba(238, 241, 247, 0.45);
+  background: rgba(255, 78, 69, 0.16);
+}
+
+.glass-btn.primary.spotify {
+  background: rgba(30, 215, 96, 0.24);
+  color: #1ed760;
+}
+.glass-btn.primary.youtube {
+  background: rgba(255, 78, 69, 0.24);
+  color: #ff4e45;
+}
+.glass-btn.primary.generic {
+  background: rgba(137, 180, 250, 0.24);
+  color: #89b4fa;
+}
+
+.glass-cover-img {
+  border-radius: 12px;
+}
+
+.glass-btn.shuffle-btn.active {
+  background: rgba(30, 215, 96, 0.22);
+  color: #1ed760;
+  border-top: 1px solid rgba(30, 215, 96, 0.45);
+}
+
+.glass-volume-row {
+  margin-top: 2px;
+}
+
+.glass-vol-icon {
+  color: rgba(235, 238, 245, 0.75);
+  font-size: 13px;
+}
+
+.glass-vol-label {
+  color: rgba(235, 238, 245, 0.65);
+  font-size: 10px;
+  min-width: 30px;
+}
+
+.glass-close-btn {
+  min-width: 22px;
+  min-height: 22px;
+  border-radius: 8px;
+  color: rgba(235, 238, 245, 0.65);
+}
+
+.glass-close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.glass-mini-btn {
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.glass-mini-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.glass-mini-btn.muted {
+  opacity: 0.45;
+}
+
+.audio-row-label {
+  color: #eef1f7;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+/* === SYSTEM & STATUS CAPSULES === */
+.sys-capsule {
+  padding: 0 12px;
+}
+
+.sys-sep {
+  color: rgba(255, 255, 255, 0.18);
+  margin: 0 3px;
+}
+
+.sys-icon,
+.status-icon,
+.clock-icon {
+  margin-right: 3px;
+}
+
+.sys-label {
+  color: rgba(228, 230, 237, 0.72);
+  font-weight: 700;
+  font-size: 10px;
+}
+
+.sys-pct {
+  color: #f4f6fb;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.sys-metric.cpu .sys-icon {
+  color: #89b4fa;
+}
+
+.sys-metric.mem .sys-icon {
+  color: #a6e3a1;
+}
+
+.sys-metric.gpu .sys-icon {
+  color: #f38ba8;
+}
+
+.clock-capsule {
+  padding: 0 12px;
+}
+
+.clock-icon {
+  color: #cba6f7;
+  font-size: 13px;
+}
+
+.clock-text {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.right-capsule {
+  padding: 0 12px;
+}
+
+.right-btn {
+  color: #eef1f7;
+  padding: 0 2px;
+}
+
+.right-btn.muted .status-val,
+.right-btn.muted .status-icon {
+  color: rgba(228, 230, 237, 0.4);
+}
+
+.status-val {
+  color: #f4f6fb;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.status-icon.audio {
+  color: #89b4fa;
+}
+
+.status-icon.mic {
+  color: #f9e2af;
+}
+
+.status-icon.bri {
+  color: #fab387;
+}
+
+.status-icon.kbd {
+  color: #cba6f7;
+}
+
+.status-icon.net {
+  font-size: 13px;
+  margin-right: 0;
+}
+
+.status-net.wifi .status-icon.net {
+  color: #a6e3a1;
+}
+
+.status-net.ethernet .status-icon.net {
+  color: #74c7ec;
+}
+
+.status-net.offline .status-icon.net {
+  color: #f38ba8;
+}

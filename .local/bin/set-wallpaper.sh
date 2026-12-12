@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 set -u
@@ -19,15 +18,83 @@ LOG_FILE="$RUNTIME_DIR/animated-wallpaper.log"
 umask 077
 
 mkdir -p "$WALLPAPERS_DIR" "$RUNTIME_DIR" || exit 1
+LOCK_FILE="$(realpath -- "$LOCK_FILE")" || exit 1
 
 if ! command -v flock >/dev/null 2>&1; then
     echo "Missing required command: flock" >&2
     exit 1
 fi
+if ! command -v pgrep >/dev/null 2>&1; then
+    echo "Missing required command: pgrep" >&2
+    exit 1
+fi
 
 # Serialize wallpaper changes.
 exec 9>"$LOCK_FILE"
-flock -x 9 || exit 1
+
+pid_holds_wallpaper_lock() {
+    local pid="$1"
+    local fd target
+
+    [[ -r "/proc/$pid/comm" ]] || return 1
+    [[ "$(<"/proc/$pid/comm")" == "polybar" ]] || return 1
+
+    for fd in /proc/"$pid"/fd/*; do
+        target="$(readlink -- "$fd" 2>/dev/null || true)"
+        [[ "$target" == "$LOCK_FILE" ]] && return 0
+    done
+    return 1
+}
+
+polybar_holds_wallpaper_lock() {
+    local pid
+
+    while read -r pid; do
+        pid_holds_wallpaper_lock "$pid" && printf '%s\n' "$pid"
+    done < <(pgrep -x polybar 2>/dev/null || true)
+}
+
+lock_acquired=0
+for lock_attempt in {1..30}; do
+    if flock -x -w 2 9; then
+        lock_acquired=1
+        break
+    fi
+
+    mapfile -t stale_polybar_pids < <(polybar_holds_wallpaper_lock)
+    if (( ${#stale_polybar_pids[@]} == 0 )); then
+        continue
+    fi
+
+    for stale_pid in "${stale_polybar_pids[@]}"; do
+        if pid_holds_wallpaper_lock "$stale_pid"; then
+            kill -TERM "$stale_pid" 2>/dev/null || true
+        fi
+    done
+
+    for ((wait_attempt = 0; wait_attempt < 30; wait_attempt++)); do
+        remaining=0
+        for stale_pid in "${stale_polybar_pids[@]}"; do
+            if pid_holds_wallpaper_lock "$stale_pid"; then
+                remaining=1
+                break
+            fi
+        done
+        (( remaining == 0 )) && break
+        sleep 0.1
+    done
+
+    for stale_pid in "${stale_polybar_pids[@]}"; do
+        if pid_holds_wallpaper_lock "$stale_pid"; then
+            kill -KILL "$stale_pid" 2>/dev/null || true
+        fi
+    done
+done
+
+if (( lock_acquired == 0 )); then
+    echo "Wallpaper error: timed out waiting for wallpaper lock." >&2
+    exit 1
+fi
 
 log() {
     printf '[%s] %s\n' \
@@ -182,7 +249,7 @@ apply_static_wallpaper() {
     if ! feh \
         --no-fehbg \
         --bg-fill \
-        "$wallpaper"
+        "$wallpaper" 9>&-
     then
         fail "Failed to apply static wallpaper."
         return 1
@@ -374,6 +441,21 @@ apply_current_wallpaper() {
     apply_wallpaper "$target_wall"
 }
 
+refresh_palette() {
+    local palette_script="$HOME/.local/bin/update-palette.sh"
+
+    if [[ ! -x "$palette_script" ]]; then
+        log "WARNING: Palette script not found or not executable."
+        return 0
+    fi
+
+    if ! "$palette_script" >> "$LOG_FILE" 2>&1 9>&-; then
+        log "WARNING: Failed to update shared palette."
+    fi
+
+    return 0
+}
+
 apply_wallpaper() {
     local wallpaper="$1"
     local type
@@ -392,12 +474,14 @@ apply_wallpaper() {
 
     case "$type" in
         static)
-            apply_static_wallpaper "$wallpaper"
+            apply_static_wallpaper "$wallpaper" || return 1
             ;;
         animated)
-            apply_animated_wallpaper "$wallpaper"
+            apply_animated_wallpaper "$wallpaper" || return 1
             ;;
     esac
+
+    refresh_palette
 }
 
 case "${1:-}" in

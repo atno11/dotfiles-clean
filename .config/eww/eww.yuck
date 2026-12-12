@@ -1,0 +1,565 @@
+(deflisten workspaces
+  :initial "[]"
+  `~/.local/bin/eww-bspwm-workspaces.sh`
+)
+
+(deflisten palette_accent
+  :initial '{"hex":"#c94a5a","rgba":"201, 74, 90"}'
+  `~/.local/bin/eww-palette-accent.sh`
+)
+
+(deflisten media
+  :initial '{"active":false,"source":"none","player":"","status":"Stopped","title":"","artist":"","progress":0,"art":"","cover_path":"","shuffle":"Off","volume":50}'
+  `~/.local/bin/eww-media-listener.py`
+)
+
+(deflisten sys_stats
+  :initial '{"cpu":0,"cpu_temp":0,"mem":0,"mem_text":"0/0G","gpu":0,"gpu_temp":0,"gpu_text":"GPU"}'
+  `~/.local/bin/eww-sys-listener.py`
+)
+
+(deflisten status_info
+  :initial '{"out_vol":0,"out_muted":false,"in_vol":0,"in_muted":false,"has_brightness":false,"brightness":0,"kbd":"BR","net_type":"offline","net_label":"Off"}'
+  `~/.local/bin/eww-status-listener.py`
+)
+
+(defpoll clock_time
+  :interval "5s"
+  `date +"%H:%M"`
+)
+
+(defvar ui_out_vol 50)
+(defvar ui_in_vol 50)
+(defvar ui_sp_vol 50)
+(defvar ui_out_muted false)
+(defvar ui_in_muted false)
+
+;; Modos de exibição ao clicar em CPU, MEM e GPU: "pct" -> "alt" -> "both"
+(defvar sys_cpu_mode "pct")
+(defvar sys_mem_mode "pct")
+(defvar sys_gpu_mode "pct")
+
+(defwidget workspace [name state]
+  (button
+    :valign "center"
+    :halign "center"
+    :onclick "bspc desktop -f ${name}"
+    (box
+      :class "workspace ${state}"
+      :style {matches(state, "active") ? "background-color: rgba(" + palette_accent.rgba + ", 0.24); border: 1.5px solid rgba(" + palette_accent.rgba + ", 0.9);" : ""}
+      (label
+        :halign "center"
+        :valign "center"
+        :text name
+      )
+    )
+  )
+)
+
+(defwidget workspace-list []
+  (box
+    :class "workspace-list"
+    :space-evenly false
+    :spacing 4
+    :valign "center"
+    (for entry in workspaces
+      (workspace
+        :name {entry.name}
+        :state {entry.state}
+      )
+    )
+  )
+)
+
+(defwidget left-content []
+  (box
+    :class "left-content"
+    :space-evenly false
+    :spacing 0
+    (systray
+      :class "tray"
+      :icon-size 16
+      :spacing 6
+    )
+    (label
+      :class "tray-separator"
+      :text "│"
+    )
+    (workspace-list)
+  )
+)
+
+(defwidget media-source-icon [source]
+  (label
+    :class "media-icon ${source}"
+    :valign "center"
+    :text {source == "spotify" ? "" : source == "youtube" ? "" : "󰎆"}
+  )
+)
+
+(defwidget media-pill []
+  (button
+    :class "capsule media-capsule ${media.source}"
+    :visible {media.active}
+    :hexpand true
+    :onclick "~/.local/bin/eww-media-toggle.sh ${media.source}"
+    (box
+      :space-evenly false
+      :spacing 8
+      :valign "center"
+      :hexpand true
+      (media-source-icon :source {media.source})
+      (box
+        :orientation "v"
+        :space-evenly false
+        :valign "center"
+        :hexpand true
+        :spacing 2
+        (box
+          :space-evenly false
+          :spacing 5
+          :hexpand true
+          (label
+            :class "media-title"
+            :halign "start"
+            :limit-width 44
+            :text {media.title}
+          )
+          (label
+            :class "media-artist"
+            :halign "start"
+            :visible {media.artist != ""}
+            :limit-width 30
+            :text "— ${media.artist}"
+          )
+        )
+        (scale
+          :class "media-progress ${media.source}"
+          :hexpand true
+          :min 0
+          :max 101
+          :value {media.progress}
+          :active false
+        )
+      )
+    )
+  )
+)
+
+(defwidget sys-metric-btn [icon label text_val cls toggle_cmd tip]
+  (button
+    :class "right-btn"
+    :tooltip tip
+    :onclick toggle_cmd
+    (box
+      :class "sys-metric ${cls}"
+      :space-evenly false
+      :spacing 6
+      :valign "center"
+      (label :class "sys-icon" :text icon)
+      (label :class "sys-label" :text label)
+      (label :class "sys-pct" :text text_val)
+    )
+  )
+)
+
+;; Esquerda com mais largura para a cápsula do Spotify/mídia
+(defwindow bar-left-cluster
+  :monitor 0
+  :geometry (geometry
+    :x "12px"
+    :y "6px"
+    :width "760px"
+    :height "28px"
+    :anchor "top left"
+  )
+  :stacking "fg"
+  :exclusive false
+  :focusable false
+  (box
+    :class "window-shell"
+    :space-evenly false
+    :halign "start"
+    :spacing 10
+    (box
+      :class "capsule left-group"
+      :space-evenly false
+      :halign "start"
+      (left-content)
+    )
+    (media-pill)
+    (label :visible false :text palette_accent)
+  )
+)
+
+;; Relógio centralizado no topo
+(defwindow bar-clock-cluster
+  :monitor 0
+  :geometry (geometry
+    :x "0px"
+    :y "6px"
+    :width "110px"
+    :height "28px"
+    :anchor "top center"
+  )
+  :stacking "fg"
+  :exclusive false
+  :focusable false
+  (box
+    :class "window-shell"
+    :space-evenly false
+    :halign "center"
+    (box
+      :class "capsule clock-capsule"
+      :space-evenly false
+      :spacing 6
+      :valign "center"
+      (label :class "clock-icon" :text "󰥔")
+      (label :class "clock-text" :text clock_time)
+    )
+  )
+)
+
+;; Cápsula de sistema (ciclo de 3 estados ao clicar em CPU, MEM e GPU)
+(defwindow bar-sys-cluster
+  :monitor 0
+  :geometry (geometry
+    :x "-310px"
+    :y "6px"
+    :width "420px"
+    :height "28px"
+    :anchor "top right"
+  )
+  :stacking "fg"
+  :exclusive false
+  :focusable false
+  (box
+    :class "window-shell"
+    :space-evenly false
+    :halign "end"
+    (box
+      :class "capsule sys-capsule"
+      :space-evenly false
+      :spacing 10
+      :valign "center"
+      (sys-metric-btn
+        :icon ""
+        :label {sys_cpu_mode == "alt" ? "TEMP" : "CPU"}
+        :text_val {sys_cpu_mode == "alt" ? "${sys_stats.cpu_temp}°C" : sys_cpu_mode == "both" ? "${sys_stats.cpu}% | ${sys_stats.cpu_temp}°C" : "${sys_stats.cpu}%"}
+        :cls "cpu"
+        :toggle_cmd "eww update sys_cpu_mode=$(m=$(eww get sys_cpu_mode); [ \"$m\" = 'pct' ] && echo alt || ([ \"$m\" = 'alt' ] && echo both || echo pct))"
+        :tip "CPU: ${sys_stats.cpu}% | Temp: ${sys_stats.cpu_temp}°C (clique para alternar)"
+      )
+      (label :class "sys-sep" :text "│")
+      (sys-metric-btn
+        :icon ""
+        :label "MEM"
+        :text_val {sys_mem_mode == "alt" ? "${sys_stats.mem_text}" : sys_mem_mode == "both" ? "${sys_stats.mem}% | ${sys_stats.mem_text}" : "${sys_stats.mem}%"}
+        :cls "mem"
+        :toggle_cmd "eww update sys_mem_mode=$(m=$(eww get sys_mem_mode); [ \"$m\" = 'pct' ] && echo alt || ([ \"$m\" = 'alt' ] && echo both || echo pct))"
+        :tip "MEM: ${sys_stats.mem}% (${sys_stats.mem_text}) (clique para alternar)"
+      )
+      (label :class "sys-sep" :text "│")
+      (sys-metric-btn
+        :icon "󰢮"
+        :label {sys_gpu_mode == "alt" ? "TEMP" : sys_stats.gpu_text}
+        :text_val {sys_gpu_mode == "alt" ? "${sys_stats.gpu_temp}°C" : sys_gpu_mode == "both" ? "${sys_stats.gpu}% | ${sys_stats.gpu_temp}°C" : "${sys_stats.gpu}%"}
+        :cls "gpu"
+        :toggle_cmd "eww update sys_gpu_mode=$(m=$(eww get sys_gpu_mode); [ \"$m\" = 'pct' ] && echo alt || ([ \"$m\" = 'alt' ] && echo both || echo pct))"
+        :tip "GPU: ${sys_stats.gpu}% | Temp: ${sys_stats.gpu_temp}°C (clique para alternar)"
+      )
+    )
+  )
+)
+
+;; Cápsula direita enxuta (output, input, brilho se houver, teclado e ícone de rede)
+(defwindow bar-right-cluster
+  :monitor 0
+  :geometry (geometry
+    :x "-12px"
+    :y "6px"
+    :width "256px"
+    :height "28px"
+    :anchor "top right"
+  )
+  :stacking "fg"
+  :exclusive false
+  :focusable false
+  (box
+    :class "window-shell"
+    :space-evenly false
+    :halign "end"
+    (box
+      :class "capsule right-capsule"
+      :space-evenly false
+      :spacing 10
+      :valign "center"
+      (button
+        :class {status_info.out_muted ? "right-btn muted" : "right-btn"}
+        :tooltip "Output: ${status_info.out_vol}% (clique para sliders)"
+        :onclick "~/.local/bin/eww-audio-popup-toggle.sh"
+        :onscroll "if [ '{}' = 'up' ]; then pactl set-sink-volume @DEFAULT_SINK@ +5%; else pactl set-sink-volume @DEFAULT_SINK@ -5%; fi"
+        (box :space-evenly false :spacing 6
+          (label :class "status-icon audio" :text {status_info.out_muted ? "󰖁" : "󰕾"})
+          (label :class "status-val" :text "${status_info.out_vol}%")
+        )
+      )
+      (button
+        :class {status_info.in_muted ? "right-btn muted" : "right-btn"}
+        :tooltip "Input: ${status_info.in_vol}% (clique para sliders)"
+        :onclick "~/.local/bin/eww-audio-popup-toggle.sh"
+        :onscroll "if [ '{}' = 'up' ]; then pactl set-source-volume @DEFAULT_SOURCE@ +5%; else pactl set-source-volume @DEFAULT_SOURCE@ -5%; fi"
+        (box :space-evenly false :spacing 6
+          (label :class "status-icon mic" :text {status_info.in_muted ? "󰍭" : "󰍬"})
+          (label :class "status-val" :text "${status_info.in_vol}%")
+        )
+      )
+      (box
+        :visible {status_info.has_brightness}
+        :space-evenly false
+        :spacing 6
+        (label :class "sys-sep" :text "│")
+        (button
+          :class "right-btn"
+          :tooltip "Brilho: ${status_info.brightness}%"
+          :onscroll "if [ '{}' = 'up' ]; then brightnessctl set +5% 2>/dev/null || true; else brightnessctl set 5%- 2>/dev/null || true; fi"
+          (box :space-evenly false :spacing 6
+            (label :class "status-icon bri" :text "󰃟")
+            (label :class "status-val" :text "${status_info.brightness}%")
+          )
+        )
+      )
+      (label :class "sys-sep" :text "│")
+      (button
+        :class "right-btn"
+        :tooltip "Layout de teclado"
+        :onclick "setxkbmap $(setxkbmap -query | grep -q 'layout:.*br' && echo us || echo br)"
+        (box :space-evenly false :spacing 6
+          (label :class "status-icon kbd" :text "󰌌")
+          (label :class "status-val" :text {status_info.kbd})
+        )
+      )
+      (label :class "sys-sep" :text "│")
+      (box
+        :class "status-net ${status_info.net_type}"
+        :space-evenly false
+        :spacing 0
+        :tooltip {status_info.net_label}
+        (label
+          :class "status-icon net"
+          :text {status_info.net_type == "wifi" ? "󰖩" : status_info.net_type == "ethernet" ? "󰈀" : "󰖪"}
+        )
+      )
+    )
+  )
+)
+
+;; ==========================================
+;; POPUPS LIQUID GLASS
+;; ==========================================
+
+(defwindow audio-popup
+  :monitor 0
+  :geometry (geometry :x "-12px" :y "40px" :width "320px" :height "150px" :anchor "top right")
+  :stacking "overlay"
+  :focusable false
+  (revealer
+    :transition "slidedown"
+    :duration "180ms"
+    :reveal true
+    (box :class "liquid-glass audio-glass" :orientation "v" :space-evenly false :spacing 12
+      (box :space-evenly false :spacing 8 :valign "center"
+        (label :class "glass-tag audio" :halign "start" :hexpand true :text "AUDIO · INPUT / OUTPUT")
+        (button
+          :class "glass-close-btn"
+          :tooltip "Fechar"
+          :onclick "eww close audio-popup"
+          "󰅖"
+        )
+      )
+
+      (box :class "audio-row" :orientation "v" :space-evenly false :spacing 4
+        (box :space-evenly false :spacing 8 :valign "center"
+          (button
+            :class {ui_out_muted ? "glass-mini-btn muted" : "glass-mini-btn"}
+            :tooltip "Mutar Output"
+            :onclick "eww update ui_out_muted=$([ \"$(eww get ui_out_muted)\" = 'true' ] && echo false || echo true) && (pactl set-sink-mute @DEFAULT_SINK@ toggle >/dev/null 2>&1 &)"
+            (label :class "status-icon audio" :text {ui_out_muted ? "󰖁" : "󰕾"})
+          )
+          (label :class "audio-row-label" :halign "start" :hexpand true :text "Output")
+          (label :class "glass-vol-label" :text "${ui_out_vol}%")
+        )
+        (scale
+          :class "glass-slider audio"
+          :hexpand true
+          :min 0
+          :max 101
+          :value ui_out_vol
+          :onchange "~/.local/bin/eww-set-vol.sh sink {}"
+        )
+      )
+
+      (box :class "audio-row" :orientation "v" :space-evenly false :spacing 4
+        (box :space-evenly false :spacing 8 :valign "center"
+          (button
+            :class {ui_in_muted ? "glass-mini-btn muted" : "glass-mini-btn"}
+            :tooltip "Mutar Input"
+            :onclick "eww update ui_in_muted=$([ \"$(eww get ui_in_muted)\" = 'true' ] && echo false || echo true) && (pactl set-source-mute @DEFAULT_SOURCE@ toggle >/dev/null 2>&1 &)"
+            (label :class "status-icon mic" :text {ui_in_muted ? "󰍭" : "󰍬"})
+          )
+          (label :class "audio-row-label" :halign "start" :hexpand true :text "Input")
+          (label :class "glass-vol-label" :text "${ui_in_vol}%")
+        )
+        (scale
+          :class "glass-slider mic"
+          :hexpand true
+          :min 0
+          :max 101
+          :value ui_in_vol
+          :onchange "~/.local/bin/eww-set-vol.sh source {}"
+        )
+      )
+    )
+  )
+)
+
+(defwindow media-popup-spotify
+  :monitor 0
+  :geometry (geometry :x "280px" :y "40px" :width "340px" :height "180px" :anchor "top left")
+  :stacking "overlay"
+  :focusable false
+  (revealer
+    :transition "slidedown"
+    :duration "180ms"
+    :reveal true
+    (box :class "liquid-glass spotify-glass" :orientation "v" :space-evenly false :spacing 10
+      (box :space-evenly false :spacing 12
+        (box :class "glass-art-badge spotify" :halign "center" :valign "center"
+          (image
+            :visible {media.cover_path != ""}
+            :class "glass-cover-img"
+            :path {media.cover_path}
+            :image-width 44
+            :image-height 44
+          )
+          (label
+            :visible {media.cover_path == ""}
+            :text ""
+          )
+        )
+        (box :orientation "v" :space-evenly false :hexpand true :valign "center"
+          (label :class "glass-tag spotify" :halign "start" :text "SPOTIFY")
+          (label :class "glass-title" :halign "start" :limit-width 28 :text {media.title})
+          (label :class "glass-sub" :halign "start" :limit-width 30 :text {media.artist})
+        )
+      )
+      (scale :class "glass-slider spotify" :min 0 :max 101 :value {media.progress})
+      (box :class "glass-controls" :halign "center" :spacing 14
+        (button
+          :class {media.shuffle == "On" ? "glass-btn shuffle-btn active" : "glass-btn shuffle-btn"}
+          :tooltip "Shuffle"
+          :onclick "playerctl -p spotify shuffle Toggle"
+          ""
+        )
+        (button :class "glass-btn" :onclick "playerctl -p ${media.player} previous" "󰒮")
+        (button :class "glass-btn primary spotify" :onclick "playerctl -p ${media.player} play-pause"
+          {media.status == "Playing" ? "󰏤" : "󰐊"})
+        (button :class "glass-btn" :onclick "playerctl -p ${media.player} next" "󰒭")
+      )
+      (box :class "glass-volume-row" :space-evenly false :spacing 8 :valign "center"
+        (label :class "glass-vol-icon" :text {ui_sp_vol == 0 ? "󰖁" : "󰕾"})
+        (scale
+          :class "glass-slider spotify glass-vol-slider"
+          :hexpand true
+          :min 0
+          :max 101
+          :value ui_sp_vol
+          :onchange "~/.local/bin/eww-set-vol.sh spotify {}"
+        )
+        (label :class "glass-vol-label" :text "${ui_sp_vol}%")
+      )
+    )
+  )
+)
+
+(defwindow media-popup-youtube
+  :monitor 0
+  :geometry (geometry :x "280px" :y "40px" :width "340px" :height "180px" :anchor "top left")
+  :stacking "overlay"
+  :focusable false
+  (revealer
+    :transition "slidedown"
+    :duration "180ms"
+    :reveal true
+    (box :class "liquid-glass youtube-glass" :orientation "v" :space-evenly false :spacing 10
+      (box :space-evenly false :spacing 12
+        (box :class "glass-art-badge youtube" (label :text ""))
+        (box :orientation "v" :space-evenly false :hexpand true :valign "center"
+          (label :class "glass-tag youtube" :halign "start" :text "YOUTUBE")
+          (label :class "glass-title" :halign "start" :limit-width 28 :text {media.title})
+          (label :class "glass-sub" :halign "start" :limit-width 30 :text {media.artist})
+        )
+      )
+      (scale :class "glass-slider youtube" :min 0 :max 101 :value {media.progress})
+      (box :class "glass-controls" :halign "center" :spacing 14
+        (button
+          :class {ui_out_muted ? "glass-btn muted" : "glass-btn"}
+          :tooltip "Mute"
+          :onclick "eww update ui_out_muted=$([ \"$(eww get ui_out_muted)\" = 'true' ] && echo false || echo true) && (pactl set-sink-mute @DEFAULT_SINK@ toggle >/dev/null 2>&1 &)"
+          {ui_out_muted ? "󰖁" : "󰕾"}
+        )
+        (button :class "glass-btn" :onclick "playerctl -p ${media.player} position 10-" "󰴪")
+        (button :class "glass-btn primary youtube" :onclick "playerctl -p ${media.player} play-pause"
+          {media.status == "Playing" ? "󰏤" : "󰐊"})
+        (button :class "glass-btn" :onclick "playerctl -p ${media.player} position 10+" "󰵱")
+        (button
+          :class "glass-btn"
+          :tooltip "Próximo vídeo"
+          :onclick "playerctl -p ${media.player} next"
+          "󰒭"
+        )
+      )
+      (box :class "glass-volume-row" :space-evenly false :spacing 8 :valign "center"
+        (label :class "glass-vol-icon" :text {ui_out_muted || ui_out_vol == 0 ? "󰖁" : "󰕾"})
+        (scale
+          :class "glass-slider youtube glass-vol-slider"
+          :hexpand true
+          :min 0
+          :max 101
+          :value ui_out_vol
+          :onchange "~/.local/bin/eww-set-vol.sh sink {}"
+        )
+        (label :class "glass-vol-label" :text "${ui_out_vol}%")
+      )
+    )
+  )
+)
+
+(defwindow media-popup-generic
+  :monitor 0
+  :geometry (geometry :x "280px" :y "40px" :width "310px" :height "135px" :anchor "top left")
+  :stacking "overlay"
+  :focusable false
+  (revealer
+    :transition "slidedown"
+    :duration "180ms"
+    :reveal true
+    (box :class "liquid-glass generic-glass" :orientation "v" :space-evenly false :spacing 12
+      (box :space-evenly false :spacing 12
+        (box :class "glass-art-badge generic" (label :text "󰎆"))
+        (box :orientation "v" :space-evenly false :hexpand true :valign "center"
+          (label :class "glass-tag generic" :halign "start" :text {media.player})
+          (label :class "glass-title" :halign "start" :limit-width 26 :text {media.title})
+          (label :class "glass-sub" :halign "start" :limit-width 28 :text {media.artist})
+        )
+      )
+      (scale :class "glass-slider generic" :min 0 :max 101 :value {media.progress})
+      (box :class "glass-controls" :halign "center" :spacing 18
+        (button :class "glass-btn" :onclick "playerctl -p ${media.player} previous" "󰒮")
+        (button :class "glass-btn primary generic" :onclick "playerctl -p ${media.player} play-pause"
+          {media.status == "Playing" ? "󰏤" : "󰐊"})
+        (button :class "glass-btn" :onclick "playerctl -p ${media.player} next" "󰒭")
+      )
+    )
+  )
+)
