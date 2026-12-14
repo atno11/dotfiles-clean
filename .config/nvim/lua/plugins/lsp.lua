@@ -253,7 +253,20 @@ do
     gh 'mason-org/mason.nvim',
     gh 'mason-org/mason-lspconfig.nvim',
     gh 'WhoIsSethDaniel/mason-tool-installer.nvim',
+    gh 'Crysthamus/nvim-file-operations',
   }
+
+  -- LSP workspace file operations.
+  require('nvim-file-operations').setup {
+    auto_save = false,
+    timeout_ms = 10000,
+  }
+
+  -- Advertise file operation support to language servers.
+  -- blink.cmp merges these capabilities with its own when loaded.
+  vim.lsp.config('*', {
+    capabilities = require('nvim-file-operations.config').default_capabilities(),
+  })
 
   -- Vue Hybrid Mode: TypeScript integration through ts_ls.
   -- The Vue TypeScript plugin is installed with vue-language-server.
