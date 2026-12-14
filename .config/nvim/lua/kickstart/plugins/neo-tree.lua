@@ -102,6 +102,8 @@ require('neo-tree').setup {
           state.config = get_preview_config()
           state.commands.toggle_preview(state)
         end,
+        ['r'] = 'rename',
+        ['m'] = 'move',
       },
     },
   },
