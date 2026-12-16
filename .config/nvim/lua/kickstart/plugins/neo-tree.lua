@@ -102,7 +102,20 @@ require('neo-tree').setup {
           state.config = get_preview_config()
           state.commands.toggle_preview(state)
         end,
-        ['r'] = 'rename',
+
+        -- Rename and keep focus on the renamed node.
+        ['r'] = function(state)
+          require('neo-tree.sources.common.commands').rename(state, function(_, destination)
+            require('neo-tree.sources.filesystem')._navigate_internal(
+              state,
+              nil,
+              destination,
+              nil,
+              false
+            )
+          end)
+        end,
+
         ['m'] = 'move',
       },
     },
